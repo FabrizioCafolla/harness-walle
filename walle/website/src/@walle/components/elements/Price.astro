@@ -1,25 +1,12 @@
 ---
 import type { BaseProps, Size } from "../shared/types";
 import { splitProps } from "../shared/attrs";
+import type { PriceData } from "./price";
 import { labeler, locale as siteLocale } from "@walle/utils";
+// Re-exported so `import type { PriceData } from ".../Price.astro"` keeps working in consumers.
+export type { PriceData } from "./price";
+
 const t = labeler(Astro.currentLocale);
-
-export interface PriceData {
-  /**
-   * Current price amount
-   */
-  amount: number;
-
-  /**
-   * ISO 4217 currency code (e.g. "EUR", "USD")
-   */
-  currency: string;
-
-  /**
-   * Original price before discount: rendered struck-through
-   */
-  compareAt?: number;
-}
 
 export interface Props extends BaseProps {
   /**
