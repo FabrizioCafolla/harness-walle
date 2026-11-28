@@ -46,6 +46,17 @@ scenario_init_minimal() {
   sandbox_build "$dir" || fail "just build did not exit 0" || return 1
   assert_path_present "$dir/dist/index.html" || return 1
 
+  # Typecheck: the seeded tsconfig has no deprecated baseUrl, and `astro check` reports no
+  # config error (TS5101), no unresolved module and nothing in structured-data.ts. Its exit
+  # code is not asserted: a commerce-off consumer has unrelated type errors in the commerce
+  # routes.
+  assert_file_not_contains "$dir/tsconfig.json" '"baseUrl"' || return 1
+  ( cd "$dir" && yarn check ) >"${dir}/.e2e-check.log" 2>&1 || true
+  local pat
+  for pat in TS5101 "ts(2307)" "ts(5101)" "structured-data.ts" "ts(7016)"; do
+    ! grep -qF "$pat" "${dir}/.e2e-check.log" || { cat "${dir}/.e2e-check.log" >&2; fail "astro check reported ${pat} on a fresh consumer"; return 1; }
+  done
+
   # No dead links to demo-only pages: /showcase is excluded from the seed and /products needs
   # commerce, so neither the seeded navbar, the built pages nor llms.txt may point at them.
   local dead

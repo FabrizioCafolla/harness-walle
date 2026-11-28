@@ -79,6 +79,7 @@ assert_exit0() { "$@" >/dev/null 2>&1 || fail "command failed: $*"; }
 assert_path_absent() { [ ! -e "$1" ] || fail "path should not exist: $1"; }
 assert_path_present() { [ -e "$1" ] || fail "path should exist: $1"; }
 assert_file_contains() { grep -qF "$2" "$1" || fail "expected '$2' in $1"; }
+assert_file_not_contains() { ! grep -qF "$2" "$1" || fail "unexpected '$2' in $1"; }
 
 # Validate a consumer manifest against the published schema.
 assert_manifest_valid() {
