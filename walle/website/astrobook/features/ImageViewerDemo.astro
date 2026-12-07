@@ -1,0 +1,41 @@
+---
+// Story-only wrapper: a viewer plus the links that open it.
+import ImageViewer from "@walle/components/features/ImageViewer.astro";
+import { resolveInternalUrl } from "@walle/utils";
+
+interface Props {
+  /** How many images are in the group */
+  count?: number;
+}
+
+const { count = 3 } = Astro.props;
+const images = Array.from({ length: count }, (_, i) =>
+  resolveInternalUrl(`/img/blog-demo-${(i % 2) + 1}.jpg`)
+);
+---
+
+<ul class="demo-grid">
+  {images.map((src, i) => (
+    <li>
+      <a
+        href={src}
+        data-viewer="demo"
+        data-viewer-title={`Image ${i + 1}`}
+        data-viewer-caption="Sample caption"
+      >
+        <img src={src} alt={`Sample image ${i + 1}`} width="240" height="160" />
+      </a>
+    </li>
+  ))}
+</ul>
+<ImageViewer group="demo" />
+
+<style>
+  .demo-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    padding: 0;
+    list-style: none;
+  }
+</style>

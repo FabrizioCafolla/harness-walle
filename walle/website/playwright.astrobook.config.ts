@@ -12,7 +12,13 @@ export default defineConfig({
   // a11y.spec.ts, map.spec.ts and cascade.spec.ts share this config (same astrobook
   // webServer: Map's and Override's stories only ever mount here); run one suite by
   // passing its filename: yarn playwright test --config playwright.astrobook.config.ts map.spec.ts
-  testMatch: ["**/*.visual.spec.ts", "**/a11y.spec.ts", "**/map.spec.ts", "**/cascade.spec.ts"],
+  testMatch: [
+    "**/*.visual.spec.ts",
+    "**/a11y.spec.ts",
+    "**/map.spec.ts",
+    "**/cascade.spec.ts",
+    "**/viewer.spec.ts",
+  ],
   // Pin to bundled Playwright Chromium for consistent cross-platform snapshots.
   projects: [{ name: "chromium" }],
   use: {

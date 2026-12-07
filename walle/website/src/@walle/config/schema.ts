@@ -223,6 +223,16 @@ const carouselLabelsSchema = z
   })
   .strict();
 
+const viewerLabelsSchema = z
+  .object({
+    label: z.string().optional(),
+    previous: z.string().optional(),
+    next: z.string().optional(),
+    close: z.string().optional(),
+    position: z.string().optional(),
+  })
+  .strict();
+
 const filtersLabelsSchema = z
   .object({
     searchPlaceholder: z.string().optional(),
@@ -348,6 +358,7 @@ const labelsSchema = z
     card: cardLabelsSchema.optional(),
     breadcrumbs: breadcrumbsLabelsSchema.optional(),
     carousel: carouselLabelsSchema.optional(),
+    viewer: viewerLabelsSchema.optional(),
     filters: filtersLabelsSchema.optional(),
     cart: cartLabelsSchema.optional(),
     price: priceLabelsSchema.optional(),

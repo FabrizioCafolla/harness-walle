@@ -340,6 +340,27 @@
           },
           "additionalProperties": false
         },
+        "viewer": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "previous": {
+              "type": "string"
+            },
+            "next": {
+              "type": "string"
+            },
+            "close": {
+              "type": "string"
+            },
+            "position": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
         "filters": {
           "type": "object",
           "properties": {
@@ -665,6 +686,27 @@
                         "type": "string"
                       },
                       "slide": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "viewer": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "previous": {
+                        "type": "string"
+                      },
+                      "next": {
+                        "type": "string"
+                      },
+                      "close": {
+                        "type": "string"
+                      },
+                      "position": {
                         "type": "string"
                       }
                     },
