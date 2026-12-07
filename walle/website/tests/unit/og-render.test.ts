@@ -47,6 +47,14 @@ describe("renderOgImage", () => {
   });
 });
 
+describe("default template", () => {
+  // satori sizes boxes as content-box: without it the padding pushes the site title off canvas.
+  it("keeps the root padding inside the canvas", () => {
+    const root = defaultTemplate({ title: "Hello world", data: {} }, theme);
+    expect(root.props.style).toMatchObject({ height: "100%", boxSizing: "border-box" });
+  });
+});
+
 describe("renderOgElement", () => {
   const element = {
     type: "div",

@@ -18,6 +18,7 @@ const defaultTemplate: OgTemplate = (entry: OgEntry, theme: OgTheme): SatoriElem
       style: {
         width: "100%",
         height: "100%",
+        boxSizing: "border-box",
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",

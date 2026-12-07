@@ -98,6 +98,9 @@ resvg pipeline and the same non-blocking rasterization as the collection images,
 carries no renderer of its own. Resolve `fonts` with `resolveOgFonts`, or pass site-loaded
 font files directly.
 
+satori sizes boxes as `content-box`, as CSS does: a root element with `width: "100%"` and a padding
+needs `boxSizing: "border-box"`, in a custom template too, or its content leaves the canvas.
+
 Fonts (`og/fonts.ts`) resolve in order: `seo.ogImage.fonts` (explicit for OG rendering), then the
 site's `typography.fonts` local sources in a format satori accepts (`ttf`, `otf`, `woff`, never
 `woff2`: satori's font parser can't inflate brotli), then a bundled Inter fallback (SIL OFL

@@ -25,6 +25,9 @@ All notable changes to Walle are documented here. Format follows
 
 ### Fixed
 
+- The default OG image keeps its padding inside the canvas with the updated `satori`, which sizes
+  boxes as `content-box`. A custom OG template with `width: "100%"` and a padding needs
+  `boxSizing: "border-box"`.
 - `BasicCard`, `ProductCard` and the cart button have an accessible name that contains their visible
   text (WCAG 2.5.3): the card links are named by their content, and `labels.card.read` is still
   accepted but no longer used.
