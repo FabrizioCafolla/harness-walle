@@ -56,3 +56,16 @@ test.describe("cascade layers", () => {
     expect(bg).toBe("rgb(244, 245, 247)");
   });
 });
+
+test("stories render in the configured body font, served by the site itself", async ({ page }) => {
+  const requested: string[] = [];
+  page.on("request", (request) => requested.push(request.url()));
+  await page.goto(storyPath("elements/button/primary"));
+  const [family, faces] = await page.locator("body").evaluate(async (el) => {
+    const first = getComputedStyle(el).fontFamily.split(",")[0]!;
+    return [first, (await document.fonts.load(`400 1em ${first}`)).length] as const;
+  });
+  expect(family).toContain("Inter");
+  expect(faces).toBeGreaterThan(0);
+  expect(requested.filter((url) => /fonts\.(gstatic|googleapis)\.com/.test(url))).toEqual([]);
+});

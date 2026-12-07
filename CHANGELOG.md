@@ -37,6 +37,8 @@ All notable changes to Walle are documented here. Format follows
 
 ### Fixed
 
+- The Astrobook stories load the configured fonts, as the site's pages do, instead of rendering in
+  the system fallback.
 - The default OG image keeps its padding inside the canvas with the updated `satori`, which sizes
   boxes as `content-box`. A custom OG template with `width: "100%"` and a padding needs
   `boxSizing: "border-box"`.

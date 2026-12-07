@@ -1,6 +1,18 @@
 ---
+import { Font } from "astro:assets";
+import type { ComponentProps } from "astro/types";
+import { fonts } from "virtual:walle-fonts";
 import { WALLE_LAYER_DECLARATION } from "@walle/styles/layers";
 ---
 
 <style is:inline set:html={WALLE_LAYER_DECLARATION}></style>
+{
+  // The configured fonts, as the site's own pages load them (Head.astro).
+  fonts.map((font) => (
+    <Font
+      cssVariable={font.cssVariable as ComponentProps<typeof Font>["cssVariable"]}
+      preload={font.preload}
+    />
+  ))
+}
 <slot />
