@@ -16,6 +16,10 @@ All notable changes to Walle are documented here. Format follows
   site's `img` and `button` rules, and
   `data-viewer-srcset` offers a file per screen and zoom level. No
   dependency. See `wiki/architecture/components.md`.
+- **Social image size and alternative text**: `headerOgImageWidth`, `headerOgImageHeight` and
+  `headerOgImageAlt` on the layouts (`ogImageWidth`, `ogImageHeight`, `ogImageAlt` on
+  `DetailLayout` and `Head`) emit `og:image:width`, `og:image:height`, `og:image:alt` and
+  `twitter:image:alt`. All optional. Generated OG images now declare their 1200 by 630 size.
 - **`labels.viewer`** (`label`, `previous`, `next`, `close`, `zoomIn`, `zoomOut`, `position`).
 - **Labels** for the strings that were fixed in English: `labels.blog.title`, `category`,
   `searchPlaceholder` and `status` (`BlogPostsLayout`), `labels.products.outOfStock` and `preorder`

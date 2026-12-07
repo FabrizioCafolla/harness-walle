@@ -18,6 +18,9 @@ const {
   headerDescription = config.app.website.description || "",
   headerImage = config.app.website.image || null,
   headerOgImage = null,
+  headerOgImageWidth,
+  headerOgImageHeight,
+  headerOgImageAlt,
   headerEntryOgImage = null,
   headerRobots = config.app.website.robots || "index, follow",
   headerLanguage = (Astro.currentLocale && locale(Astro.currentLocale)) ||
@@ -53,6 +56,9 @@ const structuredData = config.app.website.structuredData;
       description={headerDescription}
       image={headerImage}
       ogImage={headerOgImage}
+      ogImageWidth={headerOgImageWidth}
+      ogImageHeight={headerOgImageHeight}
+      ogImageAlt={headerOgImageAlt}
       entryOgImage={headerEntryOgImage}
       robots={headerRobots}
       publishedTime={headerPublishedTime}

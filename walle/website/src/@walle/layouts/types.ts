@@ -10,6 +10,12 @@ export interface AbstractLayoutProps {
   headerImage?: string | null;
   /** Open Graph image, when different from `headerImage`. */
   headerOgImage?: string | null;
+  /** Pixel width of `headerOgImage`, for `og:image:width`. */
+  headerOgImageWidth?: number;
+  /** Pixel height of `headerOgImage`, for `og:image:height`. */
+  headerOgImageHeight?: number;
+  /** Alternative text of `headerOgImage`. In `BlogPostLayout` the three describe `image`. */
+  headerOgImageAlt?: string;
   /** A layout's own per-entry OG image, e.g. `ogImageUrl("posts", id)` from
    * BlogPostLayout. Lower priority than `headerOgImage`, higher than the site default. */
   headerEntryOgImage?: string | null;
@@ -75,6 +81,12 @@ export interface DetailLayoutProps extends BaseLayoutProps {
   description?: string;
   /** Open Graph image URL */
   ogImage?: string;
+  /** Pixel width of `ogImage` */
+  ogImageWidth?: number;
+  /** Pixel height of `ogImage` */
+  ogImageHeight?: number;
+  /** Alternative text of `ogImage` */
+  ogImageAlt?: string;
   /** Breadcrumb trail (last item should be the current page) */
   breadcrumbs?: { label: string; href?: string; icon?: string }[];
   /** Optional back link above the breadcrumbs */

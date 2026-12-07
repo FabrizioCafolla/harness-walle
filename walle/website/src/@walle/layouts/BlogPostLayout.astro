@@ -24,6 +24,9 @@ const {
   image = null,
   draft = false,
   id,
+  headerOgImageWidth,
+  headerOgImageHeight,
+  headerOgImageAlt,
   headerLanguage,
   headerTranslations,
 } = Astro.props;
@@ -42,6 +45,9 @@ const entryOgImage =
   headerDescription={description}
   headerImage={image}
   headerOgImage={image}
+  headerOgImageWidth={headerOgImageWidth}
+  headerOgImageHeight={headerOgImageHeight}
+  headerOgImageAlt={headerOgImageAlt}
   headerEntryOgImage={entryOgImage}
   headerPublishedTime={publishDate}
   headerLanguage={headerLanguage}
