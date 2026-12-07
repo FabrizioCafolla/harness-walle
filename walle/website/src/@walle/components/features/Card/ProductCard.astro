@@ -4,6 +4,7 @@ import Price from "@walle/components/elements/Price.astro";
 import type { ProductData } from "./product";
 import type { Variant } from "../../shared/types";
 import { splitProps, variantAttrs } from "../../shared/attrs";
+import { labeler } from "@walle/utils";
 
 // Re-exported so `import type { ProductData } from ".../ProductCard.astro"` keeps working in consumers.
 export type { ProductData } from "./product";
@@ -15,7 +16,7 @@ export interface Props {
   product: ProductData;
 
   /**
-   * Availability labels (English defaults, override for localization)
+   * Availability labels @default labels.products.outOfStock / labels.products.preorder
    */
   availabilityLabels?: {
     out_of_stock?: string;
@@ -39,9 +40,10 @@ const OWN_KEYS = ["product", "availabilityLabels", "class", "variant"] as const;
 const { own, rest } = splitProps(Astro.props, OWN_KEYS);
 const { product, availabilityLabels = {}, class: className = "", variant = "primary" } = own;
 
+const t = labeler(Astro.currentLocale);
 const labels = {
-  out_of_stock: availabilityLabels.out_of_stock ?? "Out of stock",
-  preorder: availabilityLabels.preorder ?? "Preorder",
+  out_of_stock: t("products.outOfStock", availabilityLabels.out_of_stock),
+  preorder: t("products.preorder", availabilityLabels.preorder),
 };
 
 const availabilityText =

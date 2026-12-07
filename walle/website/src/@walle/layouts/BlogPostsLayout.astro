@@ -10,7 +10,7 @@ const label = labeler(Astro.currentLocale);
 export type { BlogPostsLayoutProps as Props } from "./types";
 
 const {
-  headerTitle = "Blog",
+  headerTitle,
   posts,
   postsCollection = "posts",
   filterTags,
@@ -47,7 +47,7 @@ const badgeFor = (post: PostEntry) =>
 ---
 
 <BaseLayout
-  headerTitle={headerTitle}
+  headerTitle={label("blog.title", headerTitle)}
   headerLanguage={headerLanguage}
   headerTranslations={headerTranslations}
 >
@@ -60,8 +60,11 @@ const badgeFor = (post: PostEntry) =>
     <div class="blog-layout__container">
       {showFilters && allCategories.length > 0 && (
         <CollectionFilters
-          facets={[{ key: "category", label: "Category", options: allCategories }]}
-          labels={{ searchPlaceholder: "Search posts…", status: "{n} posts shown" }}
+          facets={[{ key: "category", label: label("blog.category"), options: allCategories }]}
+          labels={{
+            searchPlaceholder: label("blog.searchPlaceholder"),
+            status: label("blog.status"),
+          }}
         />
       )}
 

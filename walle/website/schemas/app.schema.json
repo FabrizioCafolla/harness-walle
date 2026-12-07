@@ -295,15 +295,6 @@
         "logo": {
           "type": "string"
         },
-        "card": {
-          "type": "object",
-          "properties": {
-            "read": {
-              "type": "string"
-            }
-          },
-          "additionalProperties": false
-        },
         "breadcrumbs": {
           "type": "object",
           "properties": {
@@ -558,6 +549,18 @@
             },
             "empty": {
               "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "category": {
+              "type": "string"
+            },
+            "searchPlaceholder": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
             }
           },
           "additionalProperties": false
@@ -578,6 +581,12 @@
               "type": "string"
             },
             "empty": {
+              "type": "string"
+            },
+            "outOfStock": {
+              "type": "string"
+            },
+            "preorder": {
               "type": "string"
             },
             "related": {
@@ -651,15 +660,6 @@
                   },
                   "logo": {
                     "type": "string"
-                  },
-                  "card": {
-                    "type": "object",
-                    "properties": {
-                      "read": {
-                        "type": "string"
-                      }
-                    },
-                    "additionalProperties": false
                   },
                   "breadcrumbs": {
                     "type": "object",
@@ -915,6 +915,18 @@
                       },
                       "empty": {
                         "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "category": {
+                        "type": "string"
+                      },
+                      "searchPlaceholder": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string"
                       }
                     },
                     "additionalProperties": false
@@ -935,6 +947,12 @@
                         "type": "string"
                       },
                       "empty": {
+                        "type": "string"
+                      },
+                      "outOfStock": {
+                        "type": "string"
+                      },
+                      "preorder": {
                         "type": "string"
                       },
                       "related": {

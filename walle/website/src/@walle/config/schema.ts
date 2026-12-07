@@ -286,8 +286,6 @@ const notFoundLabelsSchema = z
   })
   .strict();
 
-const cardLabelsSchema = z.object({ read: z.string().optional() }).strict();
-
 const productsLabelsSchema = z
   .object({
     title: z.string().optional(),
@@ -295,6 +293,8 @@ const productsLabelsSchema = z
     searchPlaceholder: z.string().optional(),
     status: z.string().optional(),
     empty: z.string().optional(),
+    outOfStock: z.string().optional(),
+    preorder: z.string().optional(),
     related: z.string().optional(),
     galleryHeading: z.string().optional(),
     gallery: z.string().optional(),
@@ -347,6 +347,10 @@ const blogLabelsSchema = z
     info: z.string().optional(),
     tags: z.string().optional(),
     empty: z.string().optional(),
+    title: z.string().optional(),
+    category: z.string().optional(),
+    searchPlaceholder: z.string().optional(),
+    status: z.string().optional(),
   })
   .strict();
 
@@ -357,7 +361,6 @@ const labelsSchema = z
     skipLink: z.string().optional(),
     scrollableRegion: z.string().optional(),
     logo: z.string().optional(),
-    card: cardLabelsSchema.optional(),
     breadcrumbs: breadcrumbsLabelsSchema.optional(),
     carousel: carouselLabelsSchema.optional(),
     viewer: viewerLabelsSchema.optional(),

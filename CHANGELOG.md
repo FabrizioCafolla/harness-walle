@@ -14,6 +14,9 @@ All notable changes to Walle are documented here. Format follows
   image stays until the next is decoded, Escape closes and focus returns to the opening image. No
   dependency. See `wiki/architecture/components.md`.
 - **`labels.viewer`** (`label`, `previous`, `next`, `close`, `zoomIn`, `zoomOut`, `position`).
+- **Labels** for the strings that were fixed in English: `labels.blog.title`, `category`,
+  `searchPlaceholder` and `status` (`BlogPostsLayout`), `labels.products.outOfStock` and `preorder`
+  (`ProductCard`). The defaults are unchanged.
 
 ### Changed
 
@@ -24,14 +27,20 @@ All notable changes to Walle are documented here. Format follows
   options.
 - `@types/leaflet` is a dependency, no longer a dev dependency, so `walle deps --apply` adds it.
 
+### Removed
+
+- `labels.card.read`, which no component uses any more. A configuration that sets `labels.card` now
+  fails validation: delete the key.
+
 ### Fixed
 
 - The default OG image keeps its padding inside the canvas with the updated `satori`, which sizes
   boxes as `content-box`. A custom OG template with `width: "100%"` and a padding needs
   `boxSizing: "border-box"`.
 - `BasicCard`, `ProductCard` and the cart button have an accessible name that contains their visible
-  text (WCAG 2.5.3): the card links are named by their content, and `labels.card.read` is still
-  accepted but no longer used.
+  text (WCAG 2.5.3): the card links are named by their content.
+- The favicon `type` follows the file extension (`svg`, `png`, `ico`, none otherwise) instead of
+  always being `image/svg+xml`.
 - `astro check` reports no error in walle files in a site without a `posts`, `wiki` or `products`
   collection. `BlogPostsLayout` types its entries with the new `PostEntry` interface, and commerce
   pages read products through `@walle/commerce/products`.
