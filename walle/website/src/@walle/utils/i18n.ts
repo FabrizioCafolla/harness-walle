@@ -20,6 +20,8 @@ const DEFAULTS = {
   "viewer.previous": "Previous",
   "viewer.next": "Next",
   "viewer.close": "Close",
+  "viewer.zoomIn": "Zoom in",
+  "viewer.zoomOut": "Zoom out",
   "viewer.position": "{i} of {n}",
   "filters.searchPlaceholder": "Search…",
   "filters.searchLabel": "Search items",

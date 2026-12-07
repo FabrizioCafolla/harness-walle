@@ -11,7 +11,8 @@ describe("ImageViewer", () => {
     expect(html).toMatch(/<dialog[^>]*aria-label="Image viewer"/);
     expect(html).toContain('data-group="art"');
     expect(html).toContain('data-position-label="{i} of {n}"');
-    for (const text of ["Previous", "Next", "Close"]) expect(html).toContain(text);
+    for (const text of ["Previous", "Next", "Close", "Zoom in", "Zoom out"])
+      expect(html).toContain(`aria-label="${text}"`);
   });
 
   it("uses the labels passed as props", async () => {

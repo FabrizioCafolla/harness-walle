@@ -5,8 +5,8 @@ import { labeler } from "@walle/utils";
 const t = labeler(Astro.currentLocale);
 
 /**
- * Full screen viewer for a group of images placed anywhere in the page. Render it once per
- * group; any link or button with `data-viewer="<group>"` opens it. The image shown is
+ * Full screen carousel with zoom for a group of images placed anywhere in the page. Render it once
+ * per group; any link or button with `data-viewer="<group>"` opens it. The image shown is
  * `data-viewer-src`, else the link's `href`, else the nested `<img>`. Optional per image:
  * `data-viewer-title`, `data-viewer-caption`, `data-viewer-order`. Only rendered (visible)
  * triggers belong to the group.
@@ -22,6 +22,10 @@ export interface Props extends BaseProps<"dialog"> {
   nextLabel?: string;
   /** @default "Close" */
   closeLabel?: string;
+  /** @default "Zoom in" */
+  zoomInLabel?: string;
+  /** @default "Zoom out" */
+  zoomOutLabel?: string;
   /** Position template; `{i}` and `{n}` are replaced @default "{i} of {n}" */
   positionLabel?: string;
   /** Additional CSS classes appended to the root element */
@@ -34,6 +38,8 @@ const OWN_KEYS = [
   "previousLabel",
   "nextLabel",
   "closeLabel",
+  "zoomInLabel",
+  "zoomOutLabel",
   "positionLabel",
   "class",
 ] as const;
@@ -45,6 +51,8 @@ const label = t("viewer.label", own.label);
 const previousLabel = t("viewer.previous", own.previousLabel);
 const nextLabel = t("viewer.next", own.nextLabel);
 const closeLabel = t("viewer.close", own.closeLabel);
+const zoomInLabel = t("viewer.zoomIn", own.zoomInLabel);
+const zoomOutLabel = t("viewer.zoomOut", own.zoomOutLabel);
 const positionLabel = t("viewer.position", own.positionLabel);
 ---
 
@@ -56,23 +64,65 @@ const positionLabel = t("viewer.position", own.positionLabel);
   data-position-label={positionLabel}
   {...rest}
 >
+  <div class="image-viewer__bar image-viewer__bar--top">
+    <button type="button" class="image-viewer__button" data-viewer-close aria-label={closeLabel}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M18 6 6 18M6 6l12 12"></path>
+      </svg>
+    </button>
+  </div>
   <figure class="image-viewer__figure">
-    <img class="image-viewer__img" alt="" />
+    <div class="image-viewer__body">
+      <div class="image-viewer__stage">
+        <img class="image-viewer__img" alt="" draggable="false" />
+      </div>
+      <button
+        type="button"
+        class="image-viewer__button image-viewer__button--previous"
+        data-viewer-step="-1"
+        aria-label={previousLabel}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m15 18-6-6 6-6"></path>
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="image-viewer__button image-viewer__button--next"
+        data-viewer-step="1"
+        aria-label={nextLabel}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m9 18 6-6-6-6"></path>
+        </svg>
+      </button>
+    </div>
     <figcaption class="image-viewer__caption" aria-live="polite">
       <span class="image-viewer__title"></span>
       <span class="image-viewer__text"></span>
       <span class="image-viewer__position"></span>
     </figcaption>
   </figure>
-  <div class="image-viewer__controls">
-    <button type="button" class="image-viewer__button" data-viewer-step="-1">
-      {previousLabel}
+  <div class="image-viewer__bar">
+    <button
+      type="button"
+      class="image-viewer__button"
+      data-viewer-zoom="-1"
+      aria-label={zoomOutLabel}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 12h14"></path>
+      </svg>
     </button>
-    <button type="button" class="image-viewer__button" data-viewer-step="1">
-      {nextLabel}
-    </button>
-    <button type="button" class="image-viewer__button" data-viewer-close>
-      {closeLabel}
+    <button
+      type="button"
+      class="image-viewer__button"
+      data-viewer-zoom="1"
+      aria-label={zoomInLabel}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 5v14M5 12h14"></path>
+      </svg>
     </button>
   </div>
 </dialog>
@@ -84,12 +134,15 @@ const positionLabel = t("viewer.position", own.positionLabel);
       --image-viewer-bg: var(--surface);
       --image-viewer-fg: var(--text);
       --image-viewer-muted: var(--text-muted);
-      --image-viewer-padding: var(--space-lg);
+      --image-viewer-padding: var(--space-sm);
 
+      box-sizing: border-box;
       width: 100%;
       height: 100%;
+      height: 100dvh;
       max-width: 100%;
       max-height: 100%;
+      max-height: 100dvh;
       margin: 0;
       padding: var(--image-viewer-padding);
       border: none;
@@ -112,16 +165,41 @@ const positionLabel = t("viewer.position", own.positionLabel);
       margin: 0;
     }
 
-    .image-viewer__img {
+    .image-viewer__body {
+      position: relative;
       flex: 1;
-      width: 100%;
       min-height: 0;
+    }
+
+    /* Gestures are handled by the viewer, so the browser must not scroll or zoom the page. */
+    .image-viewer__stage {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .image-viewer[data-zoomed] .image-viewer__stage {
+      cursor: grab;
+    }
+
+    /* No transition: nothing moves on its own, whatever the motion preference. */
+    .image-viewer__img {
+      display: block;
+      width: 100%;
+      height: 100%;
       object-fit: contain;
+    }
+
+    .image-viewer__img:not([src]) {
+      visibility: hidden;
     }
 
     .image-viewer__caption {
       display: flex;
       flex-wrap: wrap;
+      justify-content: center;
       gap: var(--space-sm);
       font-size: 0.9rem;
     }
@@ -132,25 +210,38 @@ const positionLabel = t("viewer.position", own.positionLabel);
       font-variant-numeric: tabular-nums;
     }
 
-    .image-viewer__controls {
+    .image-viewer__bar {
       display: flex;
-      justify-content: flex-end;
+      justify-content: center;
       gap: var(--space-sm);
     }
 
+    .image-viewer__bar--top {
+      justify-content: flex-end;
+    }
+
     .image-viewer__button {
-      min-width: 44px;
-      min-height: 44px;
-      padding: 0 var(--space-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
       border: none;
-      background: transparent;
+      border-radius: var(--radius-md);
+      background: var(--image-viewer-bg);
       color: inherit;
-      font: inherit;
       cursor: pointer;
     }
 
-    .image-viewer__button:hover {
-      text-decoration: underline;
+    .image-viewer__button svg {
+      width: 1.5rem;
+      height: 1.5rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
     .image-viewer__button:focus-visible {
@@ -161,84 +252,23 @@ const positionLabel = t("viewer.position", own.positionLabel);
     .image-viewer__button[hidden] {
       display: none;
     }
+
+    .image-viewer__button--previous,
+    .image-viewer__button--next {
+      position: absolute;
+      top: calc(50% - 22px);
+    }
+
+    .image-viewer__button--previous {
+      left: 0;
+    }
+
+    .image-viewer__button--next {
+      right: 0;
+    }
   }
 </style>
 
 <script>
-  let items: HTMLElement[] = [];
-  let index = 0;
-  let opener: HTMLElement | null = null;
-
-  const viewerOf = (group: string) =>
-    document.querySelector<HTMLDialogElement>(
-      `dialog[data-component='ImageViewer'][data-group="${CSS.escape(group)}"]`
-    );
-
-  const order = (el: HTMLElement) => Number(el.dataset.viewerOrder ?? 0);
-
-  function show(dialog: HTMLDialogElement, to: number) {
-    index = (to + items.length) % items.length;
-    const item = items[index]!;
-    const thumb = item.querySelector("img");
-    const img = dialog.querySelector<HTMLImageElement>(".image-viewer__img")!;
-    img.src =
-      item.dataset.viewerSrc ?? item.getAttribute("href") ?? thumb?.currentSrc ?? thumb?.src ?? "";
-    img.alt = thumb?.alt ?? "";
-    const text = (name: string, value = "") =>
-      (dialog.querySelector(`.image-viewer__${name}`)!.textContent = value);
-    text("title", item.dataset.viewerTitle);
-    text("text", item.dataset.viewerCaption);
-    text(
-      "position",
-      dialog.dataset
-        .positionLabel!.replace("{i}", String(index + 1))
-        .replace("{n}", String(items.length))
-    );
-  }
-
-  function bind(dialog: HTMLDialogElement) {
-    if (dialog.dataset.ready) return;
-    dialog.dataset.ready = "true";
-    dialog.addEventListener("click", (event) => {
-      const button = (event.target as Element).closest<HTMLElement>("button");
-      if (button?.dataset.viewerStep) show(dialog, index + Number(button.dataset.viewerStep));
-      else if (button) dialog.close();
-    });
-    dialog.addEventListener("keydown", (event) => {
-      const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
-      if (!step || items.length < 2) return;
-      event.preventDefault();
-      show(dialog, index + step);
-    });
-    dialog.addEventListener("close", () => opener?.focus());
-  }
-
-  // Delegated on document, so it survives view transitions and later-added images. Capture
-  // phase: ClientRouter listens on the bubble phase and would navigate to the link first.
-  document.addEventListener(
-    "click",
-    (event) => {
-      if (event.defaultPrevented || event.button !== 0) return;
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const trigger = (event.target as Element).closest<HTMLElement>("[data-viewer]");
-      const dialog = trigger && viewerOf(trigger.dataset.viewer!);
-      if (!dialog) return;
-      event.preventDefault();
-      bind(dialog);
-      items = [
-        ...document.querySelectorAll<HTMLElement>(
-          `[data-viewer="${CSS.escape(trigger.dataset.viewer!)}"]`
-        ),
-      ]
-        .filter((el) => el.getClientRects().length > 0)
-        .sort((a, b) => order(a) - order(b));
-      opener = trigger;
-      dialog
-        .querySelectorAll<HTMLElement>("[data-viewer-step]")
-        .forEach((button) => (button.hidden = items.length < 2));
-      show(dialog, items.indexOf(trigger));
-      dialog.showModal();
-    },
-    true
-  );
+  import "./image-viewer.client";
 </script>

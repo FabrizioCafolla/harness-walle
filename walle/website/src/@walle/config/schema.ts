@@ -229,6 +229,8 @@ const viewerLabelsSchema = z
     previous: z.string().optional(),
     next: z.string().optional(),
     close: z.string().optional(),
+    zoomIn: z.string().optional(),
+    zoomOut: z.string().optional(),
     position: z.string().optional(),
   })
   .strict();

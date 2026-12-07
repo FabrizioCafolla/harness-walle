@@ -207,8 +207,8 @@ DOM, the last crumb is present even where CSS hides it on narrow screens.
 
 ## ImageViewer
 
-`<ImageViewer group="trip" />` is a full screen viewer (a native modal `<dialog>`) for images placed
-anywhere in the page. Render it once per group. Any link or button with `data-viewer="trip"` opens
+`<ImageViewer group="trip" />` is a full screen carousel with zoom (a native modal `<dialog>`) for
+images placed anywhere in the page. Render it once per group. Any link or button with `data-viewer="trip"` opens
 it, so without JavaScript a link still leads to the image:
 
 ```astro
@@ -225,10 +225,24 @@ it, so without JavaScript a link still leads to the image:
 | `data-viewer-title`, `data-viewer-caption` | Optional caption |
 | `data-viewer-order` | Optional position, when document order is not reading order |
 
-Only rendered triggers belong to the group, so a hidden duplicate layout is not counted. Arrow keys
-move through the group, Escape closes and focus returns to the image that opened it. The strings are
-`labels.viewer` (`label`, `previous`, `next`, `close`, `position` with `{i}` and `{n}`) or the
-matching `*Label` props.
+Only rendered triggers belong to the group, so a hidden duplicate layout is not counted. The title
+and the caption are free text, so a place and a year go in the caption.
+
+| Action | Mouse and keyboard | Touch |
+| --- | --- | --- |
+| Previous and next, wrapping | Side buttons, left and right arrows | Side buttons, sideways swipe |
+| Zoom, from fitted up to 8 times | Wheel, `+` and `-` keys, zoom buttons | Pinch, zoom buttons |
+| Fit, or zoom to 2.5 times | Double click (`0` fits) | Double tap |
+| Move a zoomed image | Drag, arrows | Drag |
+| Close | Close button, Escape | Close button |
+
+While the image is zoomed the arrows and the swipe move it and do not change image. The image on
+screen stays until the next one is decoded, the neighbours are loaded ahead, and focus returns to
+the image that opened the viewer. Nothing is animated. The geometry and the key rules are in
+`image-viewer.ts`, the DOM behaviour in `image-viewer.client.ts`.
+
+The strings are `labels.viewer` (`label`, `previous`, `next`, `close`, `zoomIn`, `zoomOut`,
+`position` with `{i}` and `{n}`) or the matching `*Label` props.
 
 ## LanguageSwitcher
 

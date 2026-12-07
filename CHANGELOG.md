@@ -8,11 +8,12 @@ All notable changes to Walle are documented here. Format follows
 
 ### Added
 
-- **`ImageViewer`** component: opens a group of images placed anywhere in a page full screen, with
-  an optional title and caption per image, the position in the group, previous, next and close
-  controls, arrow keys and Escape, and focus returned to the opening image. No dependency. See
-  `wiki/architecture/components.md`.
-- **`labels.viewer`** (`label`, `previous`, `next`, `close`, `position`).
+- **`ImageViewer`** component: a full screen carousel with zoom for a group of images placed
+  anywhere in a page. Side buttons, arrow keys and swipe move through the group; wheel, pinch,
+  double tap or click, buttons and keys zoom; drag and arrows move a zoomed image. The current
+  image stays until the next is decoded, Escape closes and focus returns to the opening image. No
+  dependency. See `wiki/architecture/components.md`.
+- **`labels.viewer`** (`label`, `previous`, `next`, `close`, `zoomIn`, `zoomOut`, `position`).
 
 ### Changed
 

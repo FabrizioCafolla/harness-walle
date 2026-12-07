@@ -355,6 +355,12 @@
             "close": {
               "type": "string"
             },
+            "zoomIn": {
+              "type": "string"
+            },
+            "zoomOut": {
+              "type": "string"
+            },
             "position": {
               "type": "string"
             }
@@ -704,6 +710,12 @@
                         "type": "string"
                       },
                       "close": {
+                        "type": "string"
+                      },
+                      "zoomIn": {
+                        "type": "string"
+                      },
+                      "zoomOut": {
                         "type": "string"
                       },
                       "position": {
