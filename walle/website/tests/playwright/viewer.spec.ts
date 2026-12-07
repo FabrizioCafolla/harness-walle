@@ -160,7 +160,10 @@ test.describe("touch", () => {
 });
 
 // A site styles `img` for its own content; those rules must not reach the viewer's geometry.
-const SITE_CSS = "@layer site { img { max-width: 100%; height: auto; margin: 2em 0; } }";
+const SITE_CSS = `@layer site {
+  img { max-width: 100%; height: auto; margin: 2em 0; }
+  button { background: none; border: 0; padding: 0; color: inherit; display: block; }
+}`;
 
 /** Serves an image of any size, so that shapes and widths need no fixture files. */
 const serveSizes = (page: Page) =>
@@ -276,4 +279,21 @@ test("takes the file from data-viewer-srcset and a larger one when zooming", asy
 
   for (let i = 0; i < 4; i++) await page.keyboard.press("+");
   await expect.poll(() => resourceWidth(img)).toBe(2400);
+});
+
+test("keeps its controls visible under a site's button reset", async ({ page }) => {
+  const { dialog } = await openWith(page, { viewerSrc: "/size-2400x1200.svg" });
+  const next = dialog.getByRole("button", { name: "Next" });
+  // Over a photograph the arrows need their own ground.
+  const ground = await dialog.evaluate((el) => getComputedStyle(el).backgroundColor);
+  await expect(next).toHaveCSS("background-color", ground);
+  await expect(next).toHaveCSS("display", "flex");
+  await expect(next).toHaveCSS("width", "44px");
+});
+
+test("a site's button reset does not bring back the hidden controls", async ({ page }) => {
+  await page.goto(story("single-image"));
+  await page.addStyleTag({ content: SITE_CSS });
+  await page.locator("[data-viewer]").click();
+  await expect(page.getByRole("dialog").getByRole("button")).toHaveCount(3);
 });

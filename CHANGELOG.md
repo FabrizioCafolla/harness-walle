@@ -12,7 +12,8 @@ All notable changes to Walle are documented here. Format follows
   anywhere in a page. Side buttons, arrow keys and swipe move through the group; wheel, pinch,
   double tap or click, buttons and keys zoom; drag and arrows move a zoomed image. The current
   image stays until the next is decoded, Escape closes and focus returns to the opening image. The
-  image opens whole and never enlarged, whatever the site's `img` rules, and
+  image opens whole and never enlarged and the controls keep their size and ground, whatever the
+  site's `img` and `button` rules, and
   `data-viewer-srcset` offers a file per screen and zoom level. No
   dependency. See `wiki/architecture/components.md`.
 - **`labels.viewer`** (`label`, `previous`, `next`, `close`, `zoomIn`, `zoomOut`, `position`).

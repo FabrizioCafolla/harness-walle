@@ -234,16 +234,19 @@ const positionLabel = t("viewer.position", own.positionLabel);
       justify-content: flex-end;
     }
 
+    /* `!important` for what a site's `button` reset would break: the target and its ground. */
     .image-viewer__button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 44px;
-      height: 44px;
-      padding: 0;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      box-sizing: border-box !important;
+      width: 44px !important;
+      height: 44px !important;
+      margin: 0 !important;
+      padding: 0 !important;
       border: none;
       border-radius: var(--radius-md);
-      background: var(--image-viewer-bg);
+      background: var(--image-viewer-bg) !important;
       color: inherit;
       cursor: pointer;
     }
@@ -264,12 +267,12 @@ const positionLabel = t("viewer.position", own.positionLabel);
     }
 
     .image-viewer__button[hidden] {
-      display: none;
+      display: none !important;
     }
 
     .image-viewer__button--previous,
     .image-viewer__button--next {
-      position: absolute;
+      position: absolute !important;
       top: calc(50% - 22px);
     }
 

@@ -231,8 +231,9 @@ The image opens whole and centred, never larger than its pixels: the widest `w` 
 so the browser picks the candidate for the screen and its density, and raises it while zooming. A
 zoomed image stays sharp up to `widest candidate / (fitted width x device pixel ratio)` times; zoom
 goes on to 8 times beyond that. Fitted again on every other image and on a resized window. The box
-of the image is set with `!important` inside walle's layer, so a site's generic `img` rules do not
-change it.
+of the image and the size and ground of the controls are set with `!important` inside walle's layer,
+so a site's generic `img` and `button` rules do not change them; set the ground of the controls with
+`--image-viewer-bg`.
 
 Only rendered triggers belong to the group, so a hidden duplicate layout is not counted. The title
 and the caption are free text, so a place and a year go in the caption.
