@@ -68,6 +68,14 @@ const resolvedOgImage =
   (config.app.seo?.ogImage?.enabled ? toAbsolute(siteOgImageUrl()) : undefined) ??
   (image ? toAbsolute(image) : undefined);
 const resolvedFavicon = favicon ? resolveInternalUrl(favicon) : undefined;
+const FAVICON_TYPES: Record<string, string> = {
+  svg: "image/svg+xml",
+  png: "image/png",
+  ico: "image/x-icon",
+};
+// From the extension, ignoring a query or fragment; an unknown one gets no `type`.
+const faviconType =
+  FAVICON_TYPES[/\.(\w+)(?:[?#]|$)/.exec(favicon ?? "")?.[1]?.toLowerCase() ?? ""];
 // BCP 47 ("en-US") → Open Graph locale ("en_US")
 const ogLocale =
   (Astro.currentLocale ? locale(Astro.currentLocale) : config.app.website.language || "").replace(
@@ -99,7 +107,7 @@ const alternates = config.app.seo?.alternates ?? [];
 <style is:inline set:html={WALLE_LAYER_DECLARATION}></style>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<link rel="icon" type="image/svg+xml" href={resolvedFavicon} />
+<link rel="icon" type={faviconType} href={resolvedFavicon} />
 <link rel="sitemap" href={resolveInternalUrl("/sitemap-index.xml")} />
 {feeds.map((feed) => (
   <link

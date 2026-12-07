@@ -10,7 +10,8 @@ share, or a crawler.
 
 ## Head
 
-`Head.astro` renders every `<head>` metadata tag: charset, viewport, favicon, canonical URL,
+`Head.astro` renders every `<head>` metadata tag: charset, viewport, favicon (its `type` follows the
+`svg`, `png` or `ico` extension, and is omitted for any other), canonical URL,
 title and description, Open Graph and Twitter card tags, the sitemap pointer, and (when
 enabled) the PWA manifest link and RSS alternate links.
 
