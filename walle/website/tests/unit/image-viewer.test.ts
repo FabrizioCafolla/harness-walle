@@ -5,6 +5,7 @@ import {
   clampView,
   contain,
   keyAction,
+  largestWidth,
   swipeStep,
   wrap,
   zoomAt,
@@ -17,11 +18,23 @@ const content = { w: 400, h: 200 };
 describe("contain", () => {
   it("fits the image inside the stage keeping its ratio", () => {
     expect(contain({ w: 2000, h: 1000 }, stage)).toEqual(content);
-    expect(contain({ w: 100, h: 200 }, stage)).toEqual({ w: 150, h: 300 });
+    expect(contain({ w: 1000, h: 2000 }, stage)).toEqual({ w: 150, h: 300 });
+  });
+
+  it("never enlarges a small image", () => {
+    expect(contain({ w: 100, h: 200 }, stage)).toEqual({ w: 100, h: 200 });
   });
 
   it("takes the stage while the image size is unknown", () => {
     expect(contain({ w: 0, h: 0 }, stage)).toEqual(stage);
+  });
+});
+
+describe("largestWidth", () => {
+  it("reads the widest w descriptor, whatever commas the URLs hold", () => {
+    expect(largestWidth("/a.webp?s=1,2 400w, /b.webp 1600w, /c.webp 800w")).toBe(1600);
+    expect(largestWidth("/a.webp 2x")).toBe(0);
+    expect(largestWidth("")).toBe(0);
   });
 });
 

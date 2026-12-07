@@ -8,8 +8,8 @@ const t = labeler(Astro.currentLocale);
  * Full screen carousel with zoom for a group of images placed anywhere in the page. Render it once
  * per group; any link or button with `data-viewer="<group>"` opens it. The image shown is
  * `data-viewer-src`, else the link's `href`, else the nested `<img>`. Optional per image:
- * `data-viewer-title`, `data-viewer-caption`, `data-viewer-order`. Only rendered (visible)
- * triggers belong to the group.
+ * `data-viewer-srcset` (`w` descriptors), `data-viewer-title`, `data-viewer-caption`,
+ * `data-viewer-order`. Only rendered (visible) triggers belong to the group.
  */
 export interface Props extends BaseProps<"dialog"> {
   /** Group name matched against the triggers' `data-viewer` (required) */
@@ -184,12 +184,26 @@ const positionLabel = t("viewer.position", own.positionLabel);
       cursor: grab;
     }
 
-    /* No transition: nothing moves on its own, whatever the motion preference. */
+    /*
+     * The geometry the zoom relies on. `!important` in a layer also wins over later layers, so a
+     * site's generic `img` rules cannot stretch or crop the picture. No transition: nothing moves
+     * on its own, whatever the motion preference.
+     */
     .image-viewer__img {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
+      position: absolute !important;
+      inset: 0 !important;
+      display: block !important;
+      box-sizing: border-box !important;
+      width: var(--_image-viewer-w, 100%) !important;
+      height: var(--_image-viewer-h, 100%) !important;
+      min-width: 0 !important;
+      min-height: 0 !important;
+      max-width: none !important;
+      max-height: none !important;
+      margin: auto !important;
+      padding: 0 !important;
+      border: 0 !important;
+      object-fit: contain !important;
     }
 
     .image-viewer__img:not([src]) {

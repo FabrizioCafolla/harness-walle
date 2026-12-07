@@ -21,10 +21,10 @@ export const TAP_SCALE = 2.5;
 const PAN_STEP = 80;
 const SWIPE_MIN = 50;
 
-/** Size of `image` fitted inside `stage`, as `object-fit: contain` draws it. */
+/** Size of `image` fitted whole inside `stage`, never larger than the image itself. */
 export function contain(image: Size, stage: Size): Size {
   if (!image.w || !image.h) return stage;
-  const fit = Math.min(stage.w / image.w, stage.h / image.h);
+  const fit = Math.min(1, stage.w / image.w, stage.h / image.h);
   return { w: image.w * fit, h: image.h * fit };
 }
 
@@ -52,6 +52,14 @@ export function zoomAt(
   const x = px - (px - view.x) * ratio;
   const y = py - (py - view.y) * ratio;
   return clampView({ scale: next, x, y }, content, stage);
+}
+
+/** The widest `w` descriptor of a `srcset`, or 0 when it declares none. */
+export function largestWidth(srcset: string): number {
+  return Math.max(
+    0,
+    ...[...srcset.matchAll(/\s(\d+)w\s*(?=,|$)/g)].map((match) => Number(match[1]))
+  );
 }
 
 /** Position in a group of `count`, wrapping at both ends. */

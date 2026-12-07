@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { siteBase } from "./storyRoutes";
 
@@ -157,4 +157,123 @@ test.describe("touch", () => {
     await page.touchscreen.tap(x, y);
     await expect.poll(scale).toBe(2.5);
   });
+});
+
+// A site styles `img` for its own content; those rules must not reach the viewer's geometry.
+const SITE_CSS = "@layer site { img { max-width: 100%; height: auto; margin: 2em 0; } }";
+
+/** Serves an image of any size, so that shapes and widths need no fixture files. */
+const serveSizes = (page: Page) =>
+  page.route("**/size-*.svg", (route) => {
+    const [, w, h] = /size-(\d+)x(\d+)/.exec(route.request().url())!;
+    return route.fulfill({
+      contentType: "image/svg+xml",
+      body: `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"/>`,
+    });
+  });
+
+/** Opens the first image of the group after pointing it at `data`. */
+async function openWith(page: Page, data: Record<string, string>) {
+  await serveSizes(page);
+  await page.goto(story("group"));
+  await page.addStyleTag({ content: SITE_CSS });
+  const opener = page.locator("[data-viewer]").first();
+  await opener.evaluate((el: HTMLElement, values) => Object.assign(el.dataset, values), data);
+  await opener.click();
+  const dialog = page.getByRole("dialog");
+  const img = dialog.locator(".image-viewer__img");
+  await expect
+    .poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth))
+    .toBeGreaterThan(0);
+  return { dialog, img };
+}
+
+/** Boxes of the image and of its stage, as drawn. */
+const boxes = async (dialog: Locator) => ({
+  image: (await dialog.locator(".image-viewer__img").boundingBox())!,
+  stage: (await dialog.locator(".image-viewer__stage").boundingBox())!,
+});
+
+/** Pixel width of the file shown, which `naturalWidth` hides once a `srcset` picked it. */
+const resourceWidth = (img: Locator) =>
+  img.evaluate(async (el: HTMLImageElement) => {
+    const file = new Image();
+    file.src = el.currentSrc;
+    await file.decode();
+    return file.naturalWidth;
+  });
+
+for (const viewport of [
+  { width: 1440, height: 900 },
+  { width: 390, height: 844 },
+]) {
+  test.describe(`at ${viewport.width}px`, () => {
+    test.use({ viewport });
+
+    for (const size of ["2400x1200", "1200x2400"]) {
+      test(`opens a ${size} image whole and centred`, async ({ page }) => {
+        const { dialog } = await openWith(page, { viewerSrc: `/size-${size}.svg` });
+        await expect
+          .poll(async () => {
+            const { image, stage } = await boxes(dialog);
+            const [w, h] = size.split("x").map(Number);
+            return (
+              image.width <= stage.width + 1 &&
+              image.height <= stage.height + 1 &&
+              Math.abs(image.width / image.height - w! / h!) < 0.01 &&
+              Math.abs(image.x + image.width / 2 - (stage.x + stage.width / 2)) < 1 &&
+              Math.abs(image.y + image.height / 2 - (stage.y + stage.height / 2)) < 1
+            );
+          })
+          .toBe(true);
+      });
+    }
+
+    test("does not enlarge a small image", async ({ page }) => {
+      const { dialog } = await openWith(page, { viewerSrc: "/size-200x100.svg" });
+      await expect.poll(async () => (await boxes(dialog)).image.width).toBe(200);
+    });
+  });
+}
+
+test("goes back to fitted on another image and on a resized window", async ({ page }) => {
+  const { dialog, img } = await openWith(page, { viewerSrc: "/size-2400x1200.svg" });
+  const transform = () => img.evaluate((el: HTMLElement) => el.style.transform);
+  const fitted = "translate(0px, 0px) scale(1)";
+
+  await page.keyboard.press("+");
+  await dialog.getByRole("button", { name: "Next" }).click();
+  await expect.poll(transform).toBe(fitted);
+
+  await page.keyboard.press("+");
+  await page.setViewportSize({ width: 800, height: 600 });
+  await expect.poll(transform).toBe(fitted);
+});
+
+test("takes the file from data-viewer-srcset and a larger one when zooming", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const requested: string[] = [];
+  page.on("request", (request) => requested.push(new URL(request.url()).pathname));
+  await serveSizes(page);
+  await page.goto(story("group"));
+  const set = (a: string, b: string) => `${a} 400w, ${b} 2400w`;
+  await page
+    .locator("[data-viewer]")
+    .evaluateAll(
+      (els: HTMLElement[], sets) => els.forEach((el, i) => (el.dataset.viewerSrcset = sets[i]!)),
+      [
+        set("/size-400x200.svg", "/size-2400x1200.svg"),
+        set("/size-400x201.svg", "/size-2400x1206.svg"),
+        set("/size-400x202.svg", "/size-2400x1212.svg"),
+      ]
+    );
+  await page.locator("[data-viewer]").first().click();
+  const img = page.getByRole("dialog").locator(".image-viewer__img");
+  await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.currentSrc)).toContain("size-");
+  expect(await resourceWidth(img)).toBe(400);
+  // The neighbours are loaded ahead from their own srcset.
+  await expect.poll(() => requested).toContain("/size-400x201.svg");
+
+  for (let i = 0; i < 4; i++) await page.keyboard.press("+");
+  await expect.poll(() => resourceWidth(img)).toBe(2400);
 });

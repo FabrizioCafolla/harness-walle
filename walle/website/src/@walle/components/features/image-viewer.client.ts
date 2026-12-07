@@ -7,6 +7,7 @@ import {
   clampView,
   contain,
   keyAction,
+  largestWidth,
   swipeStep,
   wrap,
   zoomAt,
@@ -34,24 +35,68 @@ const sourceOf = (item: HTMLElement) => {
   );
 };
 
+/**
+ * Points `img` at the file of a trigger. With `data-viewer-srcset` the browser picks the candidate
+ * for the full window, and `src` is the fallback.
+ */
+const load = (img: HTMLImageElement, item: HTMLElement) => {
+  const srcset = item.dataset.viewerSrcset;
+  img.removeAttribute("srcset");
+  img.removeAttribute("sizes");
+  if (srcset) {
+    img.sizes = "100vw";
+    img.srcset = srcset;
+  }
+  img.src = sourceOf(item);
+};
+
 /** Loads and decodes off screen; resolves for a broken image too. */
-const decoded = (src: string) => {
+const decoded = (item: HTMLElement) => {
   const image = new Image();
-  image.src = src;
+  load(image, item);
   return image.decode().catch(() => undefined);
 };
 
 function sizes(dialog: HTMLElement) {
   const stage = part(dialog, "stage");
-  const img = part<HTMLImageElement>(dialog, "img");
-  const room = { w: stage.clientWidth, h: stage.clientHeight };
-  return { room, content: contain({ w: img.naturalWidth, h: img.naturalHeight }, room) };
+  const img = part(dialog, "img");
+  return {
+    room: { w: stage.clientWidth, h: stage.clientHeight },
+    content: { w: img.offsetWidth, h: img.offsetHeight },
+  };
+}
+
+/** Zooming past what the chosen `srcset` candidate covers asks the browser for a larger one. */
+function sharpen(img: HTMLImageElement) {
+  if (!img.srcset || view.scale <= 1) return;
+  const needed = Math.ceil(img.offsetWidth * view.scale);
+  // "100vw" until a zoom set a length in px.
+  const current = img.sizes.endsWith("px") ? parseFloat(img.sizes) : window.innerWidth;
+  if (needed > current) img.sizes = `${needed}px`;
 }
 
 function apply(dialog: HTMLElement, next: View) {
   view = next;
-  part(dialog, "img").style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.scale})`;
+  const img = part<HTMLImageElement>(dialog, "img");
+  img.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.scale})`;
   dialog.toggleAttribute("data-zoomed", view.scale > 1);
+  sharpen(img);
+}
+
+/**
+ * Sizes the image box to the picture: whole inside the stage and not larger than its pixels. With a
+ * `srcset`, `naturalWidth` follows `sizes`, so the widest descriptor gives the real width.
+ */
+function layout(dialog: HTMLElement) {
+  const img = part<HTMLImageElement>(dialog, "img");
+  if (!img.naturalWidth) return;
+  const width = largestWidth(img.srcset) || img.naturalWidth;
+  const box = contain(
+    { w: width, h: (width * img.naturalHeight) / img.naturalWidth },
+    sizes(dialog).room
+  );
+  img.style.setProperty("--_image-viewer-w", `${box.w}px`);
+  img.style.setProperty("--_image-viewer-h", `${box.h}px`);
 }
 
 /** Zooms around a pointer position, or around the centre of the stage. */
@@ -70,7 +115,7 @@ function pan(dialog: HTMLElement, dx: number, dy: number) {
 
 function paint(dialog: HTMLDialogElement, item: HTMLElement) {
   const img = part<HTMLImageElement>(dialog, "img");
-  img.src = sourceOf(item);
+  load(img, item);
   img.alt = item.querySelector("img")?.alt ?? "";
   part(dialog, "title").textContent = item.dataset.viewerTitle ?? "";
   part(dialog, "text").textContent = item.dataset.viewerCaption ?? "";
@@ -85,11 +130,11 @@ async function show(dialog: HTMLDialogElement, to: number) {
   index = wrap(to, items.length);
   const item = items[index]!;
   const current = ++request;
-  if (dialog.open) await decoded(sourceOf(item));
+  if (dialog.open) await decoded(item);
   // A later step overtook this one.
   if (current !== request) return;
   paint(dialog, item);
-  for (const by of [1, -1]) void decoded(sourceOf(items[wrap(index + by, items.length)]!));
+  for (const by of [1, -1]) void decoded(items[wrap(index + by, items.length)]!);
 }
 
 const step = (dialog: HTMLDialogElement, by: number) => {
@@ -190,13 +235,22 @@ function bind(dialog: HTMLDialogElement) {
 
   dialog.addEventListener("close", () => {
     request++;
-    part(dialog, "img").removeAttribute("src");
+    const img = part(dialog, "img");
+    for (const name of ["src", "srcset", "sizes", "style"]) img.removeAttribute(name);
     opener?.focus();
   });
 
   bindGestures(dialog);
-  // A rotated or resized window keeps the image inside its new limits.
-  new ResizeObserver(() => dialog.open && pan(dialog, 0, 0)).observe(part(dialog, "stage"));
+  part(dialog, "img").addEventListener("load", () => {
+    layout(dialog);
+    pan(dialog, 0, 0);
+  });
+  // A rotated or resized window starts again from the fitted image.
+  new ResizeObserver(() => {
+    if (!dialog.open) return;
+    layout(dialog);
+    apply(dialog, FIT);
+  }).observe(part(dialog, "stage"));
 }
 
 // Delegated on document, so it survives view transitions and later-added images. Capture
