@@ -29,7 +29,8 @@
     position: absolute;
     top: 0;
     left: 0;
-    transform: translateY(-100%);
+    /* One pixel more than its height: a fractional height would leave a line on screen. */
+    transform: translateY(calc(-100% - 1px));
     background: var(--text);
     color: var(--surface);
     padding: 0.75rem 1rem;

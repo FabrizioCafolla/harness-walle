@@ -37,6 +37,7 @@ All notable changes to Walle are documented here. Format follows
 
 ### Fixed
 
+- The hidden skip link no longer leaves a thin line in the top left corner of every page.
 - The Astrobook stories load the configured fonts, as the site's pages do, instead of rendering in
   the system fallback.
 - The default OG image keeps its padding inside the canvas with the updated `satori`, which sizes

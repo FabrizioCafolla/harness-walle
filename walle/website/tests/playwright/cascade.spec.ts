@@ -69,3 +69,29 @@ test("stories render in the configured body font, served by the site itself", as
   expect(faces).toBeGreaterThan(0);
   expect(requested.filter((url) => /fonts\.(gstatic|googleapis)\.com/.test(url))).toEqual([]);
 });
+
+for (const deviceScaleFactor of [1, 2]) {
+  test.describe(`skip link at ${deviceScaleFactor}x`, () => {
+    test.use({ deviceScaleFactor });
+
+    test("paints nothing until focused", async ({ page }) => {
+      await page.goto(home);
+      await page.waitForLoadState("networkidle");
+      const link = page.locator(".skip-link");
+      const corner = () =>
+        page.screenshot({
+          clip: { x: 0, y: 0, width: 200, height: 8 },
+          animations: "disabled",
+        });
+      const shown = await corner();
+      await link.evaluate((el: HTMLElement) => (el.style.display = "none"));
+      expect(shown.equals(await corner())).toBe(true);
+      await link.evaluate((el: HTMLElement) => (el.style.display = ""));
+
+      await page.keyboard.press("Tab");
+      await expect(link).toBeFocused();
+      await expect(link).toBeInViewport({ ratio: 1 });
+      await expect.poll(async () => (await link.boundingBox())!.y).toBe(0);
+    });
+  });
+}
