@@ -29,10 +29,10 @@ All notable changes to Walle are documented here. Format follows
   options.
 - `@types/leaflet` is a dependency, no longer a dev dependency, so `walle deps --apply` adds it.
 
-### Removed
+### Deprecated
 
-- `labels.card.read`, which no component uses any more. A configuration that sets `labels.card` now
-  fails validation: delete the key.
+- `labels.card.read`: no component uses it any more. A configuration that sets it stays valid and
+  the value is ignored.
 
 ### Fixed
 

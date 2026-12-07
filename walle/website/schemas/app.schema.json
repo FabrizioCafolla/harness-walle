@@ -295,6 +295,17 @@
         "logo": {
           "type": "string"
         },
+        "card": {
+          "type": "object",
+          "properties": {
+            "read": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "deprecated": true,
+          "description": "Deprecated: accepted and ignored."
+        },
         "breadcrumbs": {
           "type": "object",
           "properties": {
@@ -660,6 +671,17 @@
                   },
                   "logo": {
                     "type": "string"
+                  },
+                  "card": {
+                    "type": "object",
+                    "properties": {
+                      "read": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "deprecated": true,
+                    "description": "Deprecated: accepted and ignored."
                   },
                   "breadcrumbs": {
                     "type": "object",

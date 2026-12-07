@@ -30,7 +30,7 @@ the build naming the file and the key path; a removed key's error also names its
 | `seo.ogImage`, `seo.feeds`, `seo.alternates` | object | See [seo](seo.md) |
 | `i18n` | object | Languages of a multilingual site: see [i18n](i18n.md). Absent = monolingual |
 | `map` | object | Default tiles and directions provider for every `Map` instance; see [components](components.md#map) |
-| `labels` | object | Every user-facing/screen-reader string walle emits, grouped by area (skip link, logo and scrollable-region names, card, breadcrumbs, carousel, filters, cart, price, offline, not-found, table of contents, nav, footer, blog, products, map, language). Each leaf has an English default; anything you don't set stays in English |
+| `labels` | object | Every user-facing/screen-reader string walle emits, grouped by area (skip link, logo and scrollable-region names, breadcrumbs, carousel, filters, cart, price, offline, not-found, table of contents, nav, footer, blog, products, map, language). Each leaf has an English default; anything you don't set stays in English. `card.read` is deprecated: accepted and ignored |
 
 ## `navbar.json` / `footer.json`
 

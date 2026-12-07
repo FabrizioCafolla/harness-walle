@@ -354,6 +354,12 @@ const blogLabelsSchema = z
   })
   .strict();
 
+// Kept so that a configuration which sets it stays valid.
+const cardLabelsSchema = z
+  .object({ read: z.string().optional() })
+  .strict()
+  .meta({ deprecated: true, description: "Deprecated: accepted and ignored." });
+
 // Every user-facing/screen-reader string walle emits, grouped by area. Each leaf has an
 // English default in i18n.ts; a component prop for the same label overrides the site value.
 const labelsSchema = z
@@ -361,6 +367,7 @@ const labelsSchema = z
     skipLink: z.string().optional(),
     scrollableRegion: z.string().optional(),
     logo: z.string().optional(),
+    card: cardLabelsSchema.optional(),
     breadcrumbs: breadcrumbsLabelsSchema.optional(),
     carousel: carouselLabelsSchema.optional(),
     viewer: viewerLabelsSchema.optional(),
