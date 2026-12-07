@@ -25,6 +25,9 @@ All notable changes to Walle are documented here. Format follows
 
 ### Fixed
 
+- `BasicCard`, `ProductCard` and the cart button have an accessible name that contains their visible
+  text (WCAG 2.5.3): the card links are named by their content, and `labels.card.read` is still
+  accepted but no longer used.
 - `astro check` reports no error in walle files in a site without a `posts`, `wiki` or `products`
   collection. `BlogPostsLayout` types its entries with the new `PostEntry` interface, and commerce
   pages read products through `@walle/commerce/products`.
