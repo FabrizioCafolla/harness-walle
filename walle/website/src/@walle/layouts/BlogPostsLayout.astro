@@ -3,7 +3,8 @@ import { card as BasicCard } from "virtual:walle-components";
 import CollectionFilters from "@walle/components/features/CollectionFilters.astro";
 import BaseLayout from "./BaseLayout.astro";
 import { formatDate, labeler, locale as siteLocale, resolveInternalUrl } from "@walle/utils";
-import { getCollection, type CollectionEntry } from "astro:content";
+import { getCollection } from "astro:content";
+import type { PostEntry } from "./types";
 const label = labeler(Astro.currentLocale);
 
 export type { BlogPostsLayoutProps as Props } from "./types";
@@ -18,7 +19,10 @@ const {
   headerTranslations,
 } = Astro.props;
 
-let postsToUse = posts && posts.length > 0 ? posts : await getCollection(postsCollection);
+let postsToUse: PostEntry[] =
+  posts && posts.length > 0
+    ? posts
+    : ((await getCollection(postsCollection as never)) as PostEntry[]);
 
 postsToUse = postsToUse.filter((post: any) => !post.data.draft);
 
@@ -38,7 +42,7 @@ const allCategories: string[] = Array.from(
   new Set(postsToUse.flatMap((post: any) => post.data.tags || []).filter(Boolean))
 ).sort() as string[];
 
-const badgeFor = (post: CollectionEntry<"posts">) =>
+const badgeFor = (post: PostEntry) =>
   post.data.tags?.length ? { text: post.data.tags[0], variant: "secondary" as const } : undefined;
 ---
 
@@ -68,7 +72,7 @@ const badgeFor = (post: CollectionEntry<"posts">) =>
         </div>
       ) : (
         <div class="blog-layout__grid">
-          {sortedPosts.map((post: CollectionEntry<"posts">) => (
+          {sortedPosts.map((post: PostEntry) => (
             <div
               data-filter-item
               data-category={(post.data.tags || []).join(",")}

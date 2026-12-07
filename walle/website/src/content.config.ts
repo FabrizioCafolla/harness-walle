@@ -38,4 +38,7 @@ const wiki = defineCollection({
   }),
 });
 
-export const collections = { posts, wiki, ...walleCollections(appConfig.commerce?.mode) };
+// `commerce` is optional in app.json, so a file without it has no such key in its inferred type.
+const { commerce } = appConfig as { commerce?: { mode?: string } };
+
+export const collections = { posts, wiki, ...walleCollections(commerce?.mode) };

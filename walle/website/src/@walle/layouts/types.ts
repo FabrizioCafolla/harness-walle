@@ -1,6 +1,5 @@
 // Layout Props live in a plain .ts module so bare `tsc` can check them: `.astro` frontmatter
 // types resolve only through Astro's TypeScript plugin.
-import type { CollectionEntry } from "astro:content";
 
 export interface AbstractLayoutProps {
   /** Document `<title>`. @default "" */
@@ -42,9 +41,25 @@ export interface BlogPostLayoutProps extends BaseLayoutProps {
   id?: string;
 }
 
+/**
+ * What the post list reads from an entry. Structural, so a site without a `posts` collection still
+ * type-checks.
+ */
+export interface PostEntry {
+  id: string;
+  data: {
+    title: string;
+    description?: string;
+    publishDate?: Date;
+    image?: string;
+    tags?: string[];
+    draft?: boolean;
+  };
+}
+
 export interface BlogPostsLayoutProps extends BaseLayoutProps {
   /** Posts to list, bypassing the collection query below. */
-  posts?: CollectionEntry<"posts">[];
+  posts?: PostEntry[];
   /** Content collection to query when `posts` is not given. @default "posts" */
   postsCollection?: string;
   /** Only list posts carrying at least one of these tags. */

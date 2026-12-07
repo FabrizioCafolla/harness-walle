@@ -7,12 +7,12 @@ import type { ProductData } from "@walle/components/features/Card/product";
 import { resolveInternalUrl } from "@walle/utils";
 import config from "@walle/config";
 import { labeler, locale as siteLocale } from "@walle/utils/i18n";
-import { getCollection, getEntry } from "astro:content";
+import { getProducts } from "@walle/commerce/products";
 const label = labeler(Astro.currentLocale);
 
 export async function getStaticPaths() {
-  const products = await getCollection("products");
-  return products.map((p) => ({ params: { handle: p.data.handle }, props: { product: p.data } }));
+  const products = await getProducts();
+  return products.map((p) => ({ params: { handle: p.handle }, props: { product: p } }));
 }
 
 const { product } = Astro.props as { product: ShopifyProduct };
@@ -53,9 +53,10 @@ const productData: ProductData = {
 };
 
 // Upselling: resolve recommended handles against the collection (drop the missing).
-const recommended = (await Promise.all(product.recommended.map((h) => getEntry("products", h))))
-  .filter(Boolean)
-  .map((e) => e!.data as ShopifyProduct);
+const catalog = await getProducts();
+const recommended = product.recommended
+  .map((h) => catalog.find((p) => p.handle === h))
+  .filter((p) => p !== undefined);
 ---
 
 <DetailLayout
