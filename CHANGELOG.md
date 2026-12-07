@@ -4,6 +4,35 @@ All notable changes to Walle are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/); this project adheres to
 [Semantic Versioning](wiki/develop/versioning.md).
 
+## [0.13.0] - 2026-12-07
+
+### Added
+
+- **`ImageViewer`** component: opens a group of images placed anywhere in a page full screen, with
+  an optional title and caption per image, the position in the group, previous, next and close
+  controls, arrow keys and Escape, and focus returned to the opening image. No dependency. See
+  `wiki/architecture/components.md`.
+- **`labels.viewer`** (`label`, `previous`, `next`, `close`, `position`).
+
+### Changed
+
+- Dependencies updated to the latest versions published at least two weeks before this release,
+  among them `astro` 7.4.13, `satori` 0.63.2, `@playwright/test` 1.65.1, and Yarn 4.19.0. Run
+  `walle deps --apply` to align an existing site. `typescript` stays on 6, which `astro check` and
+  `typescript-eslint` require; `@vite-pwa/astro` stays on 1, since 2 is a rewrite with different
+  options.
+- `@types/leaflet` is a dependency, no longer a dev dependency, so `walle deps --apply` adds it.
+
+### Fixed
+
+- `astro check` reports no error in walle files in a site without a `posts`, `wiki` or `products`
+  collection. `BlogPostsLayout` types its entries with the new `PostEntry` interface, and commerce
+  pages read products through `@walle/commerce/products`.
+- The consumer `tsconfig.json` has no deprecated `baseUrl`, and `ProductData` and `PriceData` live
+  in `.ts` files, so plain `tsc` can check them.
+- A fresh site with commerce off passes `astro check`. `tsconfig.json`, `src/content.config.ts` and
+  `src/pages/llms.txt.ts` are seed files: an existing site applies the same changes by hand.
+
 ## [0.12.0] - 2026-10-26
 
 ### Added
