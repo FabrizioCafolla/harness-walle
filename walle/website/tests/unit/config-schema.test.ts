@@ -211,3 +211,10 @@ describe("app schema: i18n block", () => {
     expect(appSchema.safeParse({ ...base, i18n: extra }).success).toBe(false);
   });
 });
+
+describe("deprecated labels", () => {
+  it("still accepts labels.card.read, which no component uses", () => {
+    const app = { ...readConfig("app.json"), labels: { card: { read: "Read {title}" } } };
+    expect(appSchema.safeParse(app).success).toBe(true);
+  });
+});

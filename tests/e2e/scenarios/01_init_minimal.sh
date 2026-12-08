@@ -46,6 +46,11 @@ scenario_init_minimal() {
   sandbox_build "$dir" || fail "just build did not exit 0" || return 1
   assert_path_present "$dir/dist/index.html" || return 1
 
+  # Typecheck: the seeded tsconfig has no deprecated baseUrl and `astro check` passes.
+  assert_file_not_contains "$dir/tsconfig.json" '"baseUrl"' || return 1
+  ( cd "$dir" && yarn check ) >"${dir}/.e2e-check.log" 2>&1 \
+    || { cat "${dir}/.e2e-check.log" >&2; fail "astro check failed on a fresh consumer"; return 1; }
+
   # No dead links to demo-only pages: /showcase is excluded from the seed and /products needs
   # commerce, so neither the seeded navbar, the built pages nor llms.txt may point at them.
   local dead
@@ -59,5 +64,11 @@ scenario_init_minimal() {
   assert_file_contains "$dir/dist/index.html" 'data-component="Navbar"' || return 1
   assert_file_contains "$dir/dist/index.html" "Walle Design System" || return 1
 
-  http_expect_200 "http://127.0.0.1:4501/" "$dir" "$(astro_bin "$dir")" preview --host 127.0.0.1 --port 4501
+  http_expect_200 "http://127.0.0.1:4501/" "$dir" "$(astro_bin "$dir")" preview --host 127.0.0.1 --port 4501 || return 1
+
+  # A site without `posts`, `wiki` or `products` collections: walle's files still type-check.
+  rm -rf "${dir:?}/src/pages/blog" "${dir:?}/src/pages/llms.txt.ts"
+  printf 'export const collections = {};\n' >"$dir/src/content.config.ts"
+  ( cd "$dir" && yarn check ) >"${dir}/.e2e-check.log" 2>&1 \
+    || { cat "${dir}/.e2e-check.log" >&2; fail "astro check failed on a consumer without collections"; return 1; }
 }

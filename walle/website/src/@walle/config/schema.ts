@@ -223,6 +223,18 @@ const carouselLabelsSchema = z
   })
   .strict();
 
+const viewerLabelsSchema = z
+  .object({
+    label: z.string().optional(),
+    previous: z.string().optional(),
+    next: z.string().optional(),
+    close: z.string().optional(),
+    zoomIn: z.string().optional(),
+    zoomOut: z.string().optional(),
+    position: z.string().optional(),
+  })
+  .strict();
+
 const filtersLabelsSchema = z
   .object({
     searchPlaceholder: z.string().optional(),
@@ -274,8 +286,6 @@ const notFoundLabelsSchema = z
   })
   .strict();
 
-const cardLabelsSchema = z.object({ read: z.string().optional() }).strict();
-
 const productsLabelsSchema = z
   .object({
     title: z.string().optional(),
@@ -283,6 +293,8 @@ const productsLabelsSchema = z
     searchPlaceholder: z.string().optional(),
     status: z.string().optional(),
     empty: z.string().optional(),
+    outOfStock: z.string().optional(),
+    preorder: z.string().optional(),
     related: z.string().optional(),
     galleryHeading: z.string().optional(),
     gallery: z.string().optional(),
@@ -335,8 +347,18 @@ const blogLabelsSchema = z
     info: z.string().optional(),
     tags: z.string().optional(),
     empty: z.string().optional(),
+    title: z.string().optional(),
+    category: z.string().optional(),
+    searchPlaceholder: z.string().optional(),
+    status: z.string().optional(),
   })
   .strict();
+
+// Kept so that a configuration which sets it stays valid.
+const cardLabelsSchema = z
+  .object({ read: z.string().optional() })
+  .strict()
+  .meta({ deprecated: true, description: "Deprecated: accepted and ignored." });
 
 // Every user-facing/screen-reader string walle emits, grouped by area. Each leaf has an
 // English default in i18n.ts; a component prop for the same label overrides the site value.
@@ -348,6 +370,7 @@ const labelsSchema = z
     card: cardLabelsSchema.optional(),
     breadcrumbs: breadcrumbsLabelsSchema.optional(),
     carousel: carouselLabelsSchema.optional(),
+    viewer: viewerLabelsSchema.optional(),
     filters: filtersLabelsSchema.optional(),
     cart: cartLabelsSchema.optional(),
     price: priceLabelsSchema.optional(),

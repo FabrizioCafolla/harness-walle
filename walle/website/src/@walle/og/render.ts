@@ -1,5 +1,6 @@
 import type { OgFont } from "./fonts";
 import type { OgTheme } from "./theme";
+import { OG_IMAGE_SIZE } from "./size";
 
 export type OgEntry = { title: string; subtitle?: string; data: Record<string, unknown> };
 
@@ -18,9 +19,6 @@ export type SatoriElement = {
 
 export type OgTemplate = (_entry: OgEntry, _theme: OgTheme) => SatoriElement;
 
-const WIDTH = 1200;
-const HEIGHT = 630;
-
 /**
  * Lays an element tree out with satori and rasterizes it with resvg's async API, which runs on
  * the libuv threadpool (the sync `Resvg#render` blocks the event loop). Both libraries are
@@ -30,7 +28,7 @@ const HEIGHT = 630;
 export async function renderOgElement(
   element: SatoriElement,
   fonts: OgFont[],
-  size: { width: number; height: number } = { width: WIDTH, height: HEIGHT }
+  size: { width: number; height: number } = OG_IMAGE_SIZE
 ): Promise<Buffer> {
   const [{ default: satori }, { renderAsync }] = await Promise.all([
     import("satori"),

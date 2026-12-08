@@ -302,7 +302,9 @@
               "type": "string"
             }
           },
-          "additionalProperties": false
+          "additionalProperties": false,
+          "deprecated": true,
+          "description": "Deprecated: accepted and ignored."
         },
         "breadcrumbs": {
           "type": "object",
@@ -335,6 +337,33 @@
               "type": "string"
             },
             "slide": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "viewer": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "previous": {
+              "type": "string"
+            },
+            "next": {
+              "type": "string"
+            },
+            "close": {
+              "type": "string"
+            },
+            "zoomIn": {
+              "type": "string"
+            },
+            "zoomOut": {
+              "type": "string"
+            },
+            "position": {
               "type": "string"
             }
           },
@@ -531,6 +560,18 @@
             },
             "empty": {
               "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "category": {
+              "type": "string"
+            },
+            "searchPlaceholder": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
             }
           },
           "additionalProperties": false
@@ -551,6 +592,12 @@
               "type": "string"
             },
             "empty": {
+              "type": "string"
+            },
+            "outOfStock": {
+              "type": "string"
+            },
+            "preorder": {
               "type": "string"
             },
             "related": {
@@ -632,7 +679,9 @@
                         "type": "string"
                       }
                     },
-                    "additionalProperties": false
+                    "additionalProperties": false,
+                    "deprecated": true,
+                    "description": "Deprecated: accepted and ignored."
                   },
                   "breadcrumbs": {
                     "type": "object",
@@ -665,6 +714,33 @@
                         "type": "string"
                       },
                       "slide": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "viewer": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "previous": {
+                        "type": "string"
+                      },
+                      "next": {
+                        "type": "string"
+                      },
+                      "close": {
+                        "type": "string"
+                      },
+                      "zoomIn": {
+                        "type": "string"
+                      },
+                      "zoomOut": {
+                        "type": "string"
+                      },
+                      "position": {
                         "type": "string"
                       }
                     },
@@ -861,6 +937,18 @@
                       },
                       "empty": {
                         "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "category": {
+                        "type": "string"
+                      },
+                      "searchPlaceholder": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string"
                       }
                     },
                     "additionalProperties": false
@@ -881,6 +969,12 @@
                         "type": "string"
                       },
                       "empty": {
+                        "type": "string"
+                      },
+                      "outOfStock": {
+                        "type": "string"
+                      },
+                      "preorder": {
                         "type": "string"
                       },
                       "related": {

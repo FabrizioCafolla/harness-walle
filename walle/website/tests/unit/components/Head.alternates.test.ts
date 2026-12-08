@@ -41,3 +41,21 @@ describe("Head seo.alternates", () => {
     expect(html).toContain('title="Atom feed"');
   });
 });
+
+describe("Head favicon", () => {
+  it.each([
+    ["/favicon.svg", "image/svg+xml"],
+    ["/icons/favicon.PNG?v=2", "image/png"],
+    ["/favicon.ico", "image/x-icon"],
+    ["/photo.jpeg", null],
+  ])("takes the type of %s from its extension", async (favicon, type) => {
+    const container = await AstroContainer.create({ astroConfig: { site: "https://example.com" } });
+    const html = await container.renderToString(Head, {
+      request: new Request("https://example.com/page"),
+      props: { title: "Page", description: "Page description", favicon },
+    });
+    const link = /<link rel="icon"[^>]*>/.exec(html)![0];
+    if (type) expect(link).toContain(`type="${type}"`);
+    else expect(link).not.toContain("type=");
+  });
+});

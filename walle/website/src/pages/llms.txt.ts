@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import config from "@walle/config";
+import { getProducts } from "@walle/commerce/products";
 import { getCollection } from "astro:content";
 
 /**
@@ -25,7 +26,7 @@ export const GET: APIRoute = async ({ site }) => {
   // Same gate as the injected /products pages: the products collection exists only with commerce on.
   const commerceOn =
     config.app.commerce?.mode === "catalog" || config.app.commerce?.mode === "shop";
-  const products = commerceOn ? await getCollection("products") : [];
+  const products = commerceOn ? await getProducts() : [];
 
   const lines = [
     `# ${config.app.website.title}`,
@@ -51,8 +52,8 @@ export const GET: APIRoute = async ({ site }) => {
           "## Products",
           "",
           ...products.map((p) => {
-            const desc = p.data.seo.description ? `: ${p.data.seo.description}` : "";
-            return `- [${p.data.title}](${url(`/products/${p.data.handle}`)})${desc}`;
+            const desc = p.seo.description ? `: ${p.seo.description}` : "";
+            return `- [${p.title}](${url(`/products/${p.handle}`)})${desc}`;
           }),
           "",
         ]

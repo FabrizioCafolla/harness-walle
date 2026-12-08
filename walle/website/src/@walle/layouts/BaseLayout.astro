@@ -19,7 +19,7 @@ const cartInNavbar = commerce?.cartInNavbar ?? false;
 // on a missing collection Astro logs a warning on every request.
 let navbarConfig: NavbarConfig = config.navbar || {};
 if (Object.keys(import.meta.glob("/src/pages/wiki/index.astro")).length > 0) {
-  const wikiPages = await getCollection("wiki");
+  const wikiPages: unknown[] = await getCollection("wiki" as never);
   if (wikiPages.length > 0) {
     navbarConfig = {
       ...navbarConfig,

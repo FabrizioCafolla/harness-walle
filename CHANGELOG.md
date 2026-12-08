@@ -4,6 +4,61 @@ All notable changes to Walle are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/); this project adheres to
 [Semantic Versioning](wiki/develop/versioning.md).
 
+## [0.13.0] - 2026-12-07
+
+### Added
+
+- **`ImageViewer`** component: a full screen carousel with zoom for a group of images placed
+  anywhere in a page. Side buttons, arrow keys and swipe move through the group; wheel, pinch,
+  double tap or click, buttons and keys zoom; drag and arrows move a zoomed image. The current
+  image stays until the next is decoded, Escape closes and focus returns to the opening image. The
+  image opens whole and never enlarged and the controls keep their size and ground, whatever the
+  site's `img` and `button` rules, and
+  `data-viewer-srcset` offers a file per screen and zoom level. No
+  dependency. See `wiki/architecture/components.md`.
+- **Social image size and alternative text**: `headerOgImageWidth`, `headerOgImageHeight` and
+  `headerOgImageAlt` on the layouts (`ogImageWidth`, `ogImageHeight`, `ogImageAlt` on
+  `DetailLayout` and `Head`) emit `og:image:width`, `og:image:height`, `og:image:alt` and
+  `twitter:image:alt`. All optional. Generated OG images now declare their 1200 by 630 size.
+- **`labels.viewer`** (`label`, `previous`, `next`, `close`, `zoomIn`, `zoomOut`, `position`).
+- **Labels** for the strings that were fixed in English: `labels.blog.title`, `category`,
+  `searchPlaceholder` and `status` (`BlogPostsLayout`), `labels.products.outOfStock` and `preorder`
+  (`ProductCard`). The defaults are unchanged.
+
+### Changed
+
+- Dependencies updated to the latest versions published at least two weeks before this release,
+  among them `astro` 7.4.13, `satori` 0.63.2, `@playwright/test` 1.65.1, and Yarn 4.19.0. Run
+  `walle deps --apply` to align an existing site. `typescript` stays on 6, which `astro check` and
+  `typescript-eslint` require; `@vite-pwa/astro` stays on 1, since 2 is a rewrite with different
+  options.
+- `@types/leaflet` is a dependency, no longer a dev dependency, so `walle deps --apply` adds it.
+
+### Deprecated
+
+- `labels.card.read`: no component uses it any more. A configuration that sets it stays valid and
+  the value is ignored.
+
+### Fixed
+
+- The hidden skip link no longer leaves a thin line in the top left corner of every page.
+- The Astrobook stories load the configured fonts, as the site's pages do, instead of rendering in
+  the system fallback.
+- The default OG image keeps its padding inside the canvas with the updated `satori`, which sizes
+  boxes as `content-box`. A custom OG template with `width: "100%"` and a padding needs
+  `boxSizing: "border-box"`.
+- `BasicCard`, `ProductCard` and the cart button have an accessible name that contains their visible
+  text (WCAG 2.5.3): the card links are named by their content.
+- The favicon `type` follows the file extension (`svg`, `png`, `ico`, none otherwise) instead of
+  always being `image/svg+xml`.
+- `astro check` reports no error in walle files in a site without a `posts`, `wiki` or `products`
+  collection. `BlogPostsLayout` types its entries with the new `PostEntry` interface, and commerce
+  pages read products through `@walle/commerce/products`.
+- The consumer `tsconfig.json` has no deprecated `baseUrl`, and `ProductData` and `PriceData` live
+  in `.ts` files, so plain `tsc` can check them.
+- A fresh site with commerce off passes `astro check`. `tsconfig.json`, `src/content.config.ts` and
+  `src/pages/llms.txt.ts` are seed files: an existing site applies the same changes by hand.
+
 ## [0.12.0] - 2026-10-26
 
 ### Added

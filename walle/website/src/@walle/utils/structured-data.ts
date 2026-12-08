@@ -1,4 +1,4 @@
-import type { ProductData } from "@walle/components/features/Card/ProductCard.astro";
+import type { ProductData } from "@walle/components/features/Card/product";
 
 /**
  * schema.org JSON-LD builders. Rendered via <StructuredData data={...} />, from the same

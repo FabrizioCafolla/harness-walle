@@ -78,7 +78,7 @@ outline and inverse buttons, not the filled background. A light variant (one wit
 contrast against dark text.
 
 Components not listed have no variant or modifier: `Image`, `Price`, `Navbar`, `Footer`,
-`Breadcrumbs`, `Carousel`, `CollectionFilters`, the blog components, `Head`, `StructuredData`.
+`Breadcrumbs`, `Carousel`, `ImageViewer`, `CollectionFilters`, the blog components, `Head`, `StructuredData`.
 
 ## Public custom properties
 
@@ -103,6 +103,7 @@ for how to set these.
 | `BasicCard` | `--card-bg`, `--card-border`, `--card-radius`, `--card-padding`, `--card-shadow`, `--card-shadow-hover`, `--card-title-color`, `--card-title-color-hover` |
 | `ProductCard` | `--product-card-bg`, `--product-card-border`, `--product-card-radius`, `--product-card-padding`, `--product-card-shadow`, `--product-card-shadow-hover`, `--product-card-title-color`, `--product-card-title-color-hover` |
 | `Carousel` | `--carousel-control-bg`, `--carousel-control-fg`, `--carousel-radius`, `--carousel-gap`, `--carousel-height`, `--carousel-arrow-radius`, `--carousel-lightbox-img-shadow`, `--carousel-lightbox-close-radius`, `--carousel-lightbox-close-bg`, `--carousel-lightbox-close-bg-hover` |
+| `ImageViewer` | `--image-viewer-bg`, `--image-viewer-fg`, `--image-viewer-muted`, `--image-viewer-padding` |
 | `CollectionFilters` | `--chip-bg`, `--chip-bg-active`, `--chip-fg`, `--chip-radius`, `--filters-bg`, `--filters-radius`, `--filters-shadow`, `--filters-padding`, `--filters-border`, `--filters-row-border`, `--filters-control-radius`, `--filters-control-border`, `--filters-control-bg`, `--filters-menu-radius`, `--filters-search-border`, `--filters-search-radius`, `--filters-search-bg`, `--filters-search-padding`, `--filters-search-icon-left`, `--filters-clear-border`, `--filters-clear-radius`, `--filters-clear-padding`, `--filters-clear-color`, `--filters-clear-color-hover`, `--filters-clear-decoration` |
 | `Footer` (standard) | `--footer-bg`, `--footer-fg`, `--footer-link-color`, `--footer-link-color-hover`, `--footer-border`, `--footer-gap`, `--social-icon-radius`, `--footer-underline`, `--footer-icon-bg`, `--footer-icon-fg`, `--footer-icon-bg-hover`, `--footer-icon-fg-hover`, `--footer-nav-grow`, `--footer-wave-height` |
 | `Footer` (minimal) | `--footer-bg`, `--footer-fg`, `--footer-link-color`, `--footer-link-color-hover`, `--footer-border`, `--footer-gap` |
@@ -203,6 +204,55 @@ the same `items`, so the visible trail and the markup cannot diverge. Hrefs reso
 item without `href` has no `item`. The block is on by default; pass `jsonLd={false}` to
 suppress it, for example when a site already writes its own. Because it reads `items`, not the
 DOM, the last crumb is present even where CSS hides it on narrow screens.
+
+## ImageViewer
+
+`<ImageViewer group="trip" />` is a full screen carousel with zoom (a native modal `<dialog>`) for
+images placed anywhere in the page. Render it once per group. Any link or button with `data-viewer="trip"` opens
+it, so without JavaScript a link still leads to the image:
+
+```astro
+<a href={large} data-viewer="trip" data-viewer-title="Harbour" data-viewer-caption="Genoa, 2024">
+  <img src={thumb} alt="Boats at dusk" />
+</a>
+<ImageViewer group="trip" />
+```
+
+| Trigger attribute | Meaning |
+| --- | --- |
+| `data-viewer` | Group name |
+| `data-viewer-src` | Image to show; default the `href`, else the nested `<img>` |
+| `data-viewer-srcset` | Optional candidates with `w` descriptors; the image above is the fallback |
+| `data-viewer-title`, `data-viewer-caption` | Optional caption |
+| `data-viewer-order` | Optional position, when document order is not reading order |
+
+The image opens whole and centred, never larger than its pixels: the widest `w` descriptor with
+`data-viewer-srcset`, the file's own width without it. The viewer sets `sizes` to the full window,
+so the browser picks the candidate for the screen and its density, and raises it while zooming. A
+zoomed image stays sharp up to `widest candidate / (fitted width x device pixel ratio)` times; zoom
+goes on to 8 times beyond that. Fitted again on every other image and on a resized window. The box
+of the image and the size and ground of the controls are set with `!important` inside walle's layer,
+so a site's generic `img` and `button` rules do not change them; set the ground of the controls with
+`--image-viewer-bg`.
+
+Only rendered triggers belong to the group, so a hidden duplicate layout is not counted. The title
+and the caption are free text, so a place and a year go in the caption.
+
+| Action | Mouse and keyboard | Touch |
+| --- | --- | --- |
+| Previous and next, wrapping | Side buttons, left and right arrows | Side buttons, sideways swipe |
+| Zoom, from fitted up to 8 times | Wheel, `+` and `-` keys, zoom buttons | Pinch, zoom buttons |
+| Fit, or zoom to 2.5 times | Double click (`0` fits) | Double tap |
+| Move a zoomed image | Drag, arrows | Drag |
+| Close | Close button, Escape | Close button |
+
+While the image is zoomed the arrows and the swipe move it and do not change image. The image on
+screen stays until the next one is decoded, the neighbours are loaded ahead, and focus returns to
+the image that opened the viewer. Nothing is animated. The geometry and the key rules are in
+`image-viewer.ts`, the DOM behaviour in `image-viewer.client.ts`.
+
+The strings are `labels.viewer` (`label`, `previous`, `next`, `close`, `zoomIn`, `zoomOut`,
+`position` with `{i}` and `{n}`) or the matching `*Label` props.
 
 ## LanguageSwitcher
 
